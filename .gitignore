@@ -76,6 +76,9 @@ prof/
 ehthumbs.db
 Thumbs.db
 
+# RAG uploads
+RAG/uploads/
+
 # Archives and local artifacts
 *.zip
 *.tar
