@@ -5,6 +5,7 @@ from openai import OpenAI
 from dotenv import load_dotenv
 import json
 import requests
+from langchain_community.document_loaders import WebBaseLoader
 load_dotenv()
 
 client = OpenAI()
@@ -18,13 +19,36 @@ def get_weather(city:str):
     else:
         return "Unable to fetch weather data."
 
+def get_data_from_url(url:str):
+     loader = WebBaseLoader( web_path = url)
+    
+     docs =[]
+     content = loader.lazy_load()
+    
+     for doc in content:
+            docs.append(doc)
+    
+     doc  = docs[0]
+
+     if doc.page_content:
+        return f"The content of the URL is: {doc.page_content}"
+     else:
+        return "Unable to fetch data from the URL."
+ 
+
 tools = [
     {
         "tool_name": "get_weather",
         "description": "Find live weather for any city.",
         "function": get_weather,
         "input": "city-name"
-    }
+    },
+    {
+            "tool_name": "get_data_from_url",
+            "description": "Fetch data from a given URL.",
+            "function": get_data_from_url,
+            "input": "url"
+        }
 ]
 
 
@@ -61,6 +85,18 @@ SYSTEM_PROMPT=f"""
     OUPUT: {{"step":"action", "function":"get_weather" ,"input":"xyz"}}
     OUTPUT: {{"step":"observe", "output":"45deg"}}
     OUTPUT:{{"step":"ouput","content":"The weather of xyz city is 45 deg"}}
+
+    the type of query in which user is giving you link treate it like this:
+
+User Query: "Help me with this link: https://www.example.com"
+
+OUTPUT: {{"step":"plan","content":"Understanding the user's request and identifying the information needed from the provided URL."}}
+OUTPUT: {{"step":"plan","content":"I need to retrieve the webpage content before answering. Let's fetch the URL and inspect its contents."}}
+OUTPUT: {{"step":"action","function":"get_data_from_url","input":"https://www.example.com"}}
+OUTPUT: {{"step":"observe","output":"Successfully retrieved webpage content."}}
+OUTPUT: {{"step":"analysis","content":"Reviewing the extracted content and identifying the key information relevant to the user's query."}}
+OUTPUT: {{"step":"output","content":"Here is the answer based on the retrieved webpage content..."}}
+    
 
     
 
