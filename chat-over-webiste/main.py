@@ -19,22 +19,12 @@ if user_input is not None and user_input != "":
     loader = WebBaseLoader( web_path = user_input)
 
     docs =[]
-
-
-
-
-
     content = loader.lazy_load()
 
     for doc in content:
         docs.append(doc)
 
     doc  = docs[0]
-
-
-    st.write(len(docs))
-
-    
 
     with st.sidebar:
         st.header("Link Chat")
@@ -53,7 +43,6 @@ if user_input is not None and user_input != "":
                   {"role": "system", "content": f"You are a helpful AI assistant that answers questions based on the following context: {doc.page_content}.At first your jobs is to summarze the data given to your share the summary with the user and engagin him like he would like to ask questoin from you and then answer the user query based on the user query."},
             ] + st.session_state.messages
 
- 
 
     client = OpenAI()
     response = client.chat.completions.create(
@@ -61,6 +50,7 @@ if user_input is not None and user_input != "":
     messages=MESSAGES
     
         )
+    
     bot_answer = response.choices[0].message.content
 
     st.session_state.messages.append({"role": "assistant","content":bot_answer})
